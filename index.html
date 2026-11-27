@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Echo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon.jpg">
+<link rel="icon" href="ikon.jpg">
+<title>Gaben Echo</title>
+<style>
+:root{--bg:#0f1218;--card:#181c25;--line:#262c38;--text:#e8ecf2;--dim:#8b93a3;--acc:#1fc8ff;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;
+padding:env(safe-area-inset-top) 0 calc(40px + env(safe-area-inset-bottom))}
+button{font-family:inherit}
+.logo{font-weight:700;letter-spacing:.5px}
+.logo span{color:var(--acc)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;position:relative}
+header h1{margin:0;font-size:1.3rem}
+.tools{display:flex;gap:6px}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--dim);font-size:1.2rem;display:flex;align-items:center;justify-content:center}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#hs{display:none;gap:8px;align-items:center;padding:14px 16px 8px}
+#hs.on{display:flex}
+#hn.off{display:none}
+#q{flex:1;padding:11px 14px;background:var(--card);border:1px solid var(--acc);border-radius:12px;color:var(--text);font-size:16px;outline:none}
+#menu{display:none;position:absolute;right:16px;top:58px;background:var(--card);border:1px solid var(--line);border-radius:12px;z-index:10;overflow:hidden;min-width:170px}
+#menu.on{display:block}
+#menu button{display:block;width:100%;text-align:left;padding:13px 16px;background:none;border:none;border-bottom:1px solid var(--line);color:var(--text);font-size:.95rem}
+#menu button:last-child{border:none}
+#banner{display:none;margin:8px 16px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-size:.9rem}
+#compose{margin:8px 16px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.r2{display:flex;gap:8px;margin-bottom:8px}
+input,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--acc)}
+.r2 input[type=date]{width:150px;flex:none}
+textarea{min-height:120px;resize:vertical;display:block;margin-bottom:8px}
+.pri{width:100%;padding:12px;border-radius:10px;border:none;background:var(--acc);color:#0f1218;font-size:1rem;font-weight:700}
+#list{margin-top:6px}
+.hd{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;background:none;border:none;color:var(--text);text-align:left;font-size:1rem}
+.hd.y{font-size:1.15rem;border-top:1px solid var(--line)}
+.hd.m{padding-left:34px;font-size:1rem;color:var(--text)}
+.hd b{font-weight:600}
+.hd span{margin-left:auto;color:var(--dim);font-size:.85rem}
+.hd em{color:var(--dim);font-style:normal;width:14px;text-align:right}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.en{display:flex;gap:12px;margin:6px 16px 6px 34px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px}
+.day{color:var(--c);font-weight:700;min-width:34px;font-size:1.05rem;line-height:1.2}
+.day small{display:block;font-weight:400;font-size:.7rem;color:var(--dim)}
+.bd{min-width:0;flex:1}
+.et{font-weight:600;margin-bottom:3px;word-break:break-word}
+.ex{color:#c4cad6;line-height:1.4;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#empty{text-align:center;color:var(--dim);margin-top:30px}
+#ed{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;align-items:flex-end}
+#ed.on{display:flex}
+#eb{width:100%;max-height:92%;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#eb textarea{min-height:200px}
+.r3{display:flex;gap:8px}
+.r3 button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font-size:1rem}
+#es{background:var(--acc)!important;color:#0f1218!important;border-color:var(--acc)!important;font-weight:700}
+#edel{color:#ff6b6b!important}
+#lock{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#lock.show{display:flex}
+#lock h1{margin:0 0 6px;font-size:2rem}
+#lmsg{color:var(--dim);margin:6px 0 22px;min-height:1.2em;text-align:center}
+#dots{display:flex;gap:18px;margin-bottom:34px}
+#dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc)}
+#dots i.f{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+#dots.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+#pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.7rem}
+#pad button:active{background:var(--acc);color:#0f1218}
+#pad .sp{visibility:hidden}
+#lcancel{display:none;margin-top:24px;background:none;border:none;color:var(--dim);font-size:1rem}
+body.locked #app{display:none}
+</style>
+</head>
+<body>
+<div id="lock">
+  <h1 class="logo"><span>Gaben</span> Echo</h1>
+  <div id="lmsg"></div>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="pad"></div>
+  <button id="lcancel">Cancel</button>
+</div>
+
+<div id="app">
+  <header id="hn">
+    <h1 class="logo"><span>Gaben</span> Echo</h1>
+    <div class="tools">
+      <button class="ib" id="bs" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="ib" id="bm" aria-label="Menu">⋯</button>
+    </div>
+    <div id="menu">
+      <button id="m-exp">Export backup</button>
+      <button id="m-imp">Import backup</button>
+      <button id="m-pin">Change PIN</button>
+      <button id="m-lock">Lock now</button>
+    </div>
+  </header>
+  <div id="hs">
+    <input id="q" type="search" placeholder="Search…" autocomplete="off">
+    <button class="ib" id="bx" aria-label="Close search">✕</button>
+  </div>
+  <div id="banner"></div>
+
+  <div id="compose">
+    <div class="r2">
+      <input type="date" id="c-date">
+      <input id="c-title" placeholder="Title (optional)">
+    </div>
+    <textarea id="c-text" placeholder="Write here…"></textarea>
+    <button class="pri" id="c-save">Save</button>
+  </div>
+
+  <div id="list"></div>
+  <div id="empty"></div>
+</div>
+
+<div id="ed">
+  <div id="eb">
+    <div class="r2">
+      <input type="date" id="e-date">
+      <input id="e-title" placeholder="Title (optional)">
+    </div>
+    <textarea id="e-text"></textarea>
+    <div class="r3">
+      <button id="ecancel">Cancel</button>
+      <button id="edel">Delete</button>
+      <button id="es">Save</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file" accept="application/json,.json" style="display:none">
+<script src="app.js"></script>
+</body>
+</html>
